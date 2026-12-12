@@ -3,7 +3,7 @@ name: GitHub-Profile-3D-Contrib
 on:
   schedule:
     - cron: "0 18 * * *" # daily
-  workflow_dispatch: # lets you run it manually from the Actions tab
+  workflow_dispatch: # manual trigger from Actions tab
 
 permissions:
   contents: write
@@ -15,15 +15,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: yoshi389111/github-profile-3d-contrib@latest
+      - uses: yoshi389111/github-profile-3d-contrib@v0.9.3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.repository_owner }}
+          MAX_REPOS: 25
+          SETTING_JSON: .github/3d-settings.json
+
+      - name: Crop out side graphs
+        run: |
+          sed -i 's/viewBox="0 0 1280 850"/viewBox="0 0 820 850"/' profile-3d-contrib/profile-dark-city.svg
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@https://github.com"
           git add -A .
           git commit -m "chore: update 3D contribution city" || exit 0
           git push
